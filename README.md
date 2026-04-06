@@ -410,4 +410,3 @@ projectbrain.sqlite
 
 ---
 
-MIT License
