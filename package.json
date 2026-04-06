@@ -1,0 +1,233 @@
+{
+  "name": "codex-context",
+  "displayName": "CodexContext",
+  "description": "Auto-generates .ai-context.md files per directory using Claude. Gives Cursor, Copilot, and any AI permanent structural memory of your codebase.",
+  "version": "1.0.0",
+  "publisher": "mohTalib",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "AI",
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "AI",
+    "context",
+    "memory",
+    "Claude",
+    "Cursor",
+    "Anthropic",
+    "codebase",
+    "documentation",
+    "architecture"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:projectbrain-ai.analyzeProject",
+    "onCommand:projectbrain-ai.enhancePrompt",
+    "onCommand:projectbrain-ai.showMemory",
+    "onCommand:projectbrain-ai.showGraph",
+    "onCommand:projectbrain-ai.recordDecision",
+    "onCommand:projectbrain-ai.regenerateReadmes",
+    "onCommand:projectbrain-ai.viewDirReadme",
+    "onCommand:projectbrain-ai.clearMemory"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "projectbrain-ai.analyzeProject",
+        "title": "ProjectBrain: Analyze Project",
+        "category": "ProjectBrain AI",
+        "icon": "$(search)"
+      },
+      {
+        "command": "projectbrain-ai.enhancePrompt",
+        "title": "ProjectBrain: Enhance AI Prompt",
+        "category": "ProjectBrain AI",
+        "icon": "$(wand)"
+      },
+      {
+        "command": "projectbrain-ai.showMemory",
+        "title": "ProjectBrain: Show Memory",
+        "category": "ProjectBrain AI",
+        "icon": "$(history)"
+      },
+      {
+        "command": "projectbrain-ai.recordDecision",
+        "title": "ProjectBrain: Record Decision",
+        "category": "ProjectBrain AI",
+        "icon": "$(lightbulb)"
+      },
+      {
+        "command": "projectbrain-ai.showGraph",
+        "title": "ProjectBrain: Show Code Graph",
+        "category": "ProjectBrain AI",
+        "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "projectbrain-ai.regenerateReadmes",
+        "title": "ProjectBrain: Regenerate All .ai-context.md Files",
+        "category": "ProjectBrain AI",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "projectbrain-ai.viewDirReadme",
+        "title": "ProjectBrain: View Directory .ai-context.md",
+        "category": "ProjectBrain AI",
+        "icon": "$(markdown)"
+      },
+      {
+        "command": "projectbrain-ai.clearMemory",
+        "title": "ProjectBrain: Clear All Memory",
+        "category": "ProjectBrain AI",
+        "icon": "$(trash)"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "projectbrain-ai.analyzeProject"
+        },
+        {
+          "command": "projectbrain-ai.enhancePrompt"
+        },
+        {
+          "command": "projectbrain-ai.showMemory"
+        },
+        {
+          "command": "projectbrain-ai.recordDecision"
+        },
+        {
+          "command": "projectbrain-ai.showGraph"
+        },
+        {
+          "command": "projectbrain-ai.regenerateReadmes"
+        },
+        {
+          "command": "projectbrain-ai.viewDirReadme"
+        },
+        {
+          "command": "projectbrain-ai.clearMemory"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "projectbrain-ai.enhancePrompt",
+          "group": "projectbrain@1",
+          "when": "editorFocus"
+        },
+        {
+          "command": "projectbrain-ai.recordDecision",
+          "group": "projectbrain@2",
+          "when": "editorFocus"
+        },
+        {
+          "command": "projectbrain-ai.viewDirReadme",
+          "group": "projectbrain@3",
+          "when": "editorFocus"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "projectbrain-ai.analyzeProject",
+          "when": "view == projectbrain-ai.memoryView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "projectbrain-ai.regenerateReadmes",
+          "when": "view == projectbrain-ai.memoryView",
+          "group": "navigation@2"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "projectbrain-sidebar",
+          "title": "ProjectBrain AI",
+          "icon": "$(brain)"
+        }
+      ]
+    },
+    "views": {
+      "projectbrain-sidebar": [
+        {
+          "id": "projectbrain-ai.memoryView",
+          "name": "Memory & Context",
+          "icon": "$(brain)",
+          "contextualTitle": "ProjectBrain AI"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "ProjectBrain AI",
+      "properties": {
+        "projectbrain-ai.claudeApiKey": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Your **Anthropic API key** for Claude. Used to generate `.ai-context.md` files and enhance prompts.\n\nGet one at [console.anthropic.com](https://console.anthropic.com/settings/keys).\n\nFormat: `sk-ant-api03-...`"
+        },
+        "projectbrain-ai.autoAnalyzeOnOpen": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically analyze the project when VS Code opens (if not yet indexed)."
+        },
+        "projectbrain-ai.autoReindexOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Re-index files and update .ai-context.md when files are saved."
+        },
+        "projectbrain-ai.maxContextTokens": {
+          "type": "number",
+          "default": 6000,
+          "minimum": 1000,
+          "maximum": 32000,
+          "description": "Maximum tokens in the enhanced prompt context."
+        },
+        "projectbrain-ai.readmeLanguage": {
+          "type": "string",
+          "default": "English",
+          "enum": [
+            "English",
+            "Arabic",
+            "French",
+            "Spanish",
+            "German",
+            "Chinese",
+            "Japanese"
+          ],
+          "description": "Language for generated .ai-context.md files."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "esbuild extension/src/extension.ts --bundle --outfile=out/extension.js --external:vscode --external:node:sqlite --platform=node --target=node22 --format=cjs --alias:shared=./shared --alias:core=./core --alias:storage=./storage --alias:extension=./extension",
+    "watch": "npm run build -- --watch",
+    "lint": "eslint src --ext ts",
+    "package": "vsce package",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/test-electron": "^2.3.9",
+    "typescript": "^5.3.3",
+    "@vscode/vsce": "^2.24.0",
+    "vitest": "^1.3.1",
+    "esbuild": "^0.20.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/localdev/projectbrain-ai"
+  },
+  "license": "MIT",
+  "icon": "assets/icon.png"
+}

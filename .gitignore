@@ -1,0 +1,22 @@
+# Build output
+out/
+dist/
+build/
+
+# Dependencies
+node_modules/
+
+# VS Code extension artifacts
+*.vsix
+
+# ProjectBrain local DB (stays on your machine)
+.projectbrain/
+projectbrain.sqlite
+
+# Environment
+.env
+.env.local
+
+# NOTE: .ai-context.md files are intentionally NOT gitignored.
+# Commit them so your whole team benefits from the AI context.
+# To exclude them, add: **/.ai-context.md
